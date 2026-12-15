@@ -1,32 +1,36 @@
-import { createContext, useContext, useState } from "react";
+import { useEffect, useState } from "react";
+import { AuthContext } from "./useAuth";
 
-const AuthContext = createContext();
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("currentUser")) || null;
+      const saved = JSON.parse(localStorage.getItem("currentUser"));
+      if (!saved?.email) return null;
+      return { name: saved.name, email: saved.email };
     } catch {
       return null;
     }
   });
+
+  useEffect(() => {
+    if (currentUser) {
+      localStorage.setItem("currentUser", JSON.stringify(currentUser));
+    } else {
+      localStorage.removeItem("currentUser");
+    }
+  }, [currentUser]);
+
   function login(user) {
-    localStorage.setItem("currentUser", JSON.stringify(user));
-    setCurrentUser(user);
+    setCurrentUser({ name: user.name, email: user.email });
   }
+
   function logout() {
-    localStorage.removeItem("currentUser");
     setCurrentUser(null);
   }
+
   return (
     <AuthContext.Provider value={{ currentUser, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
-}
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-  return context;
 }
