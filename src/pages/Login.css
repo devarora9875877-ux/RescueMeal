@@ -1,3 +1,18 @@
+.login-page,
+.login-page * {
+  box-sizing: border-box;
+}
+
+.login-container,
+.login-form,
+.input-field {
+  min-width: 0;
+}
+
+.login-form {
+  width: 100%;
+}
+
 .login-page {
   min-height: 100vh;
   display: flex;

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiMail, FiLock, FiArrowLeft } from 'react-icons/fi';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import {
   loginFailed,
   loginStarted,
@@ -32,10 +32,20 @@ const Login = () => {
   const { status, error } = useSelector((state) => state.auth);
   const isLoading = status === 'loading';
 
+  useEffect(() => {
+    dispatch(resetLoginState());
+  }, [dispatch]);
+
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    if (password.length < 6) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(cleanEmail)) {
+      dispatch(loginFailed('Enter a valid email address.'));
+      return;
+    }
+
+    if (password.trim().length < 6) {
       dispatch(loginFailed('Password must contain at least 6 characters.'));
       return;
     }
@@ -48,13 +58,13 @@ const Login = () => {
 
       const users = JSON.parse(localStorage.getItem('users')) || [];
       const matchedUser = users.find(
-        (user) => user.email === email.trim() && user.password === password
+        (user) => user.email.trim().toLowerCase() === cleanEmail && user.password === password
       );
 
       if (matchedUser) {
         login(matchedUser);
         dispatch(loginSucceeded());
-        setTimeout(() => navigate('/'), 700);
+        navigate('/');
       } else {
         dispatch(loginFailed('Invalid details or not registered yet!'));
       }
@@ -75,7 +85,7 @@ const Login = () => {
         </div>
 
         <div className="login-card">
-          <form className="login-form" onSubmit={handleLogin}>
+          <form noValidate className="login-form" onSubmit={handleLogin}>
             <LoginField
               label="Email Address"
               icon={<FiMail className="input-icon" />}
@@ -87,6 +97,7 @@ const Login = () => {
                 setEmail(event.target.value);
                 dispatch(resetLoginState());
               }}
+              disabled={isLoading}
               required
             />
 
@@ -94,6 +105,7 @@ const Login = () => {
               label="Password"
               icon={<FiLock className="input-icon" />}
               type="password"
+              disabled={isLoading}
               id="password"
               placeholder="Enter your password"
               value={password}
@@ -107,14 +119,9 @@ const Login = () => {
             <button type="submit" className="login-btn" disabled={isLoading}>
               {isLoading ? 'Logging in...' : 'Login'}
             </button>
-            
-            {status === 'success' && (
-              <p style={{ color: 'green', textAlign: 'center', marginTop: '10px', fontSize: '14px' }}>
-                Login successful! Redirecting to Home...
-              </p>
-            )}
+
             {error && (
-              <p style={{ color: 'red', textAlign: 'center', marginTop: '10px', fontSize: '14px' }}>
+              <p role="alert" style={{ color: 'red', textAlign: 'center', marginTop: '10px', fontSize: '14px' }}>
                 {error}
               </p>
             )}

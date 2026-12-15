@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import "./profile.css";
 
 function Profile() {
@@ -19,15 +19,26 @@ function Profile() {
     event.preventDefault();
     const next = {};
     if (name.trim().length < 2) next.name = "Name must contain at least 2 characters.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Enter a valid email address.";
+    if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email.trim())) next.email = "Enter a valid email address.";
     setErrors(next);
     if (Object.keys(next).length) return;
-    const updated = { ...currentUser, name: name.trim(), email: email.trim() };
-    login(updated);
     const users = JSON.parse(localStorage.getItem("users") || "[]");
-    const updatedUsers = users.map((user) => user.email === currentUser.email ? { ...user, name: updated.name, email: updated.email } : user);
-    if (!updatedUsers.some((user) => user.email === updated.email)) updatedUsers.push(updated);
-    localStorage.setItem("users", JSON.stringify(updatedUsers));
+    const account = users.find((user) => user.email === currentUser.email);
+    if (!account) {
+      setErrors({ email: "Account not found. Please sign in again." });
+      return;
+    }
+
+    const newEmail = email.trim().toLowerCase();
+    if (users.some((user) => user !== account && user.email.trim().toLowerCase() === newEmail)) {
+      setErrors({ email: "An account with this email already exists!" });
+      return;
+    }
+
+    account.name = name.trim();
+    account.email = newEmail;
+    localStorage.setItem("users", JSON.stringify(users));
+    login(account);
     setEditing(false);
     setSaved(true);
   }
