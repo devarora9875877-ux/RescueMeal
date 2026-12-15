@@ -1,4 +1,3 @@
-import React from 'react';
 import './HowItWorks.css';
 import { FaUtensils, FaTruck, FaBuilding, FaUsers } from 'react-icons/fa';
 
