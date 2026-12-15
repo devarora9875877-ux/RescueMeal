@@ -147,14 +147,19 @@
   gap: 24px;
 }
 
-.footer-legal-links a {
+.footer-legal-links details {
+  max-width: 260px;
+}
+
+.footer-legal-links summary {
+  cursor: pointer;
   color: #D1D5DB;
   font-size: 14px;
   text-decoration: none;
   transition: color 0.2s ease-in-out;
 }
 
-.footer-legal-links a:hover {
+.footer-legal-links summary:hover {
   color: #2E7D32;
 }
 

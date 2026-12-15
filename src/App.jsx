@@ -1,36 +1,40 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
-import Home from "./pages/Home";
-import About from "./pages/About"
-import Contact from "./pages/Contact"
-import Campaigns from "./pages/Campaigns";
-import Donate from "./pages/Donate";
-import Donors from "./pages/Donors";
-import Volunteers from "./pages/Volunteers";
-import Ngos from "./pages/Ngos";
-import NotFound from "./pages/NotFound";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Profile from "./pages/profile";
+
+const Home = lazy(() => import("./pages/Home"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Campaigns = lazy(() => import("./pages/Campaigns"));
+const Donate = lazy(() => import("./pages/Donate"));
+const Donors = lazy(() => import("./pages/Donors"));
+const Volunteers = lazy(() => import("./pages/Volunteers"));
+const Ngos = lazy(() => import("./pages/Ngos"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const Profile = lazy(() => import("./pages/profile"));
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<MainLayout />}>
-        <Route index element={<Home />} />
-        <Route path="about" element={<About />} />
-        <Route path="contact" element={<Contact />} />
-        <Route path="campaigns" element={<Campaigns />} />
-        <Route path="donate" element={<Donate />} />
-        <Route path="donors" element={<Donors />} />
-        <Route path="volunteers" element={<Volunteers />} />
-        <Route path="ngos" element={<Ngos />} />
-        <Route path="profile" element={<Profile />} />
-      </Route>
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <Suspense fallback={<p role="status">Loading page...</p>}>
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<Home />} />
+          <Route path="about" element={<About />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="campaigns" element={<Campaigns />} />
+          <Route path="donate" element={<Donate />} />
+          <Route path="donors" element={<Donors />} />
+          <Route path="volunteers" element={<Volunteers />} />
+          <Route path="ngos" element={<Ngos />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }
 

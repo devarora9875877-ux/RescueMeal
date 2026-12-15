@@ -1,4 +1,3 @@
-import React from 'react';
 import './Testimonials.css';
 
 const Testimonials = () => {
@@ -44,7 +43,7 @@ const Testimonials = () => {
                 <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
               </div>
               <div className="profile">
-                <img src={testimonial.image} alt={testimonial.name} className="profile-image" />
+                <img loading="lazy" src={testimonial.image} alt={testimonial.name} className="profile-image" />
                 <div className="profile-info">
                   <h4>{testimonial.name}</h4>
                   <span className="role">{testimonial.role}</span>

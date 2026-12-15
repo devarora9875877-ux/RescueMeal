@@ -1,7 +1,6 @@
-import React from 'react';
 import './Footer.css';
 import { Link } from "react-router-dom";
-import logo from '../../assets/images/logo.png';
+import logo from '../../assets/images/logo.webp';
 import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { MdEmail, MdPhone, MdLocationOn } from "react-icons/md";
 
@@ -14,7 +13,7 @@ const Footer = () => {
 
           <div className="footer-col footer-left">
             <div className="footer-brand">
-              <img src={logo} alt="RescueMeal Logo" className="footer-logo" />
+              <img loading="lazy" src={logo} alt="RescueMeal Logo" className="footer-logo" />
               <h2>RescueMeal</h2>
             </div>
             <p className="footer-description">
@@ -55,9 +54,9 @@ const Footer = () => {
               </div>
             </div>
             <div className="footer-socials">
-              <a href="#"><FaFacebook /></a>
-              <a href="#"><FaInstagram /></a>
-              <a href="#"><FaLinkedin /></a>
+              <a aria-label="Facebook" href="https://www.facebook.com/"><FaFacebook /></a>
+              <a aria-label="Instagram" href="https://www.instagram.com/"><FaInstagram /></a>
+              <a aria-label="LinkedIn" href="https://www.linkedin.com/"><FaLinkedin /></a>
             </div>
           </div>
 
@@ -66,8 +65,14 @@ const Footer = () => {
         <div className="footer-bottom">
           <p>© 2026 RescueMeal. All Rights Reserved.</p>
           <div className="footer-legal-links">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
+            <details>
+              <summary>Privacy Policy</summary>
+              <p>This demo stores account details in your browser. Use sample data only. Logout clears the session but keeps registered accounts.</p>
+            </details>
+            <details>
+              <summary>Terms of Service</summary>
+              <p>RescueMeal is a student demo. Submitting a form does not arrange a real pickup.</p>
+            </details>
           </div>
         </div>
 

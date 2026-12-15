@@ -1,6 +1,5 @@
-import React from 'react';
 import './Impact.css';
-import impactImage from "../../assets/images/impact-image.png";
+import impactImage from "../../assets/images/impact-image.webp";
 
 const Impact = () => {
   const stats = [
@@ -14,7 +13,7 @@ const Impact = () => {
     <section className="impact-section">
       <div className="impact-container">
         <div className="impact-image-wrapper">
-          <img src={impactImage} alt="Impact" />
+          <img loading="lazy" src={impactImage} alt="Impact" />
         </div>
         <div className="impact-content">
           <span className="impact-badge">Our Impact</span>

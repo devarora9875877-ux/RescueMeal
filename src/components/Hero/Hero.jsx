@@ -1,10 +1,14 @@
+import { useAuth } from "../../context/useAuth";
 import { Link } from 'react-router-dom';
 import './Hero.css';
-import heroImage from '../../assets/images/hero-image.png';
+import heroImage from '../../assets/images/hero-image.webp';
 
 const Hero = () => {
+  const { currentUser } = useAuth();
+
   return (
     <div className="hero-container">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
       <main className="hero-main">
         <section className="hero-text-section">
           <div className="badge">
@@ -23,8 +27,8 @@ const Hero = () => {
 
           <div className="hero-buttons">
             <Link to="/donate" className="btn-primary btn-large">Donate Food</Link>
-            <Link to="/login" className="btn-primary btn-large">
-              Login
+            <Link to={currentUser ? "/profile" : "/login"} className="btn-primary btn-large">
+              {currentUser ? "My Profile" : "Login"}
             </Link>
           </div>
         </section>
