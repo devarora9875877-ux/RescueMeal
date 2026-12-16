@@ -104,6 +104,12 @@
   color: #dcfce7;
 }
 
+.donors-cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .donors-button {
   flex-shrink: 0;
   padding: 12px 24px;

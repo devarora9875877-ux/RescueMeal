@@ -5,6 +5,7 @@ import About from "./pages/About"
 import Contact from "./pages/Contact"
 import Campaigns from "./pages/Campaigns";
 import Donate from "./pages/Donate";
+import MyDonations from "./pages/MyDonations";
 import Donors from "./pages/Donors";
 import Volunteers from "./pages/Volunteers";
 import Ngos from "./pages/Ngos";
@@ -23,6 +24,7 @@ function App() {
         <Route path="contact" element={<Contact />} />
         <Route path="campaigns" element={<Campaigns />} />
         <Route path="donate" element={<Donate />} />
+        <Route path="my-donations" element={<MyDonations />} />
         <Route path="donors" element={<Donors />} />
         <Route path="volunteers" element={<Volunteers />} />
         <Route path="ngos" element={<Ngos />} />

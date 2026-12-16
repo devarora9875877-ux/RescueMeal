@@ -62,7 +62,10 @@ function Donors() {
               <h2>Have surplus food?</h2>
               <p>Join our donor community and help rescue more meals.</p>
             </div>
-            <Link to="/donate" className="donors-button">Become a Donor</Link>
+            <div className="donors-cta-links">
+              <Link to="/donate" className="donors-button">Become a Donor</Link>
+              <Link to="/my-donations" className="donors-button">My Donations</Link>
+            </div>
           </section>
         </main>
       </div>
