@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "api": "node scripts/prepare-db.mjs && json-server db.local.json",
     "dev": "vite",
+    "test": "jest --runInBand",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -12,6 +14,7 @@
   "dependencies": {
     "@reduxjs/toolkit": "^2.13.0",
     "framer-motion": "^13.1.0",
+    "json-server": "1.0.0-beta.15",
     "react": "^19.2.8",
     "react-countup": "^6.5.3",
     "react-dom": "^19.2.8",
@@ -20,14 +23,24 @@
     "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/plugin-transform-modules-commonjs": "^7.29.17",
+    "@babel/preset-react": "^7.29.17",
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
+    "babel-jest": "^30.5.2",
+    "babel-plugin-transform-vite-meta-env": "^1.0.3",
     "eslint": "^10.8.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "vite": "^8.2.0"
   }
 }
