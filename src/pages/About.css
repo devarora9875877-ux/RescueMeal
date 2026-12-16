@@ -1,9 +1,9 @@
-.about-navbar {
-  padding: 0 5%;
-  font-family: 'Inter', sans-serif;
-}
+.about-navbar { box-sizing: border-box; width: 100%; padding: 0 5%; font-family: 'Inter', sans-serif; }
 .about-container {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 1100px;
+  min-width: 0;
   margin: 0 auto 3rem;
   padding: 3rem 2.5rem;
   background: #ffffff;
@@ -12,16 +12,15 @@
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
   animation: rm-fade-up 0.6s ease both;
 }
-
-.about-header {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
+.about-header { text-align: center; margin-bottom: 3rem; }
 .about-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 0.4rem;
+  max-width: 100%;
+  box-sizing: border-box;
   background: #eaf5ec;
   color: #1e5a22;
   padding: 0.5rem 1.2rem;
@@ -31,72 +30,29 @@
   letter-spacing: 0.02em;
   border: 1px solid #d3e8d6;
 }
-
-.about-title {
-  margin-top: 1.2rem;
-  font-family: "Poppins", "Segoe UI", Arial, sans-serif;
-  font-size: 2.6rem;
-  font-weight: 700;
-  color: #1f2421;
-  line-height: 1.25;
-}
-
-.about-title span {
-  color: #2e7d32;
-}
-
+.about-title { margin-top: 1.2rem; font-family: "Poppins", "Segoe UI", Arial, sans-serif; font-size: clamp(1.75rem, 4vw, 2.6rem); font-weight: 700; color: #1f2421; line-height: 1.25; overflow-wrap: anywhere; }
+.about-title span { color: #2e7d32; }
 .about-section {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 3rem;
   align-items: center;
+  min-width: 0;
   margin-bottom: 2rem;
 }
-
-.about-image {
-  flex: 1;
-  min-width: 280px;
-}
-
-.about-image img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(46, 125, 50, 0.15);
-  transition: transform 0.4s ease;
-}
-
-.about-image img:hover {
-  transform: translateY(-4px);
-}
-
-.about-text {
-  flex: 1;
-  min-width: 280px;
-  color: #1f2421;
-  line-height: 1.75;
-  font-size: 1.1rem;
-}
-
-.about-text p {
-  margin: 0;
-}
-
-@keyframes rm-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.about-actions { margin-top: 2.5rem; padding: 2rem; border-radius: 14px; background: #f3f8f3; text-align: center; }
+.about-image { min-width: 0; margin: 0; }
+.about-image img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 12px 30px rgba(46, 125, 50, 0.15); transition: transform 0.4s ease; }
+.about-image img:hover { transform: translateY(-4px); }
+.about-text { min-width: 0; color: #1f2421; line-height: 1.75; font-size: 1.1rem; overflow-wrap: anywhere; }
+.about-text p { margin: 0; }
+.about-actions { box-sizing: border-box; margin-top: 2.5rem; padding: 2rem; border-radius: 14px; background: #f3f8f3; text-align: center; }
 .about-actions h2 { margin: 0 0 .5rem; color: #1e5a22; font-family: "Poppins", "Segoe UI", Arial, sans-serif; }
 .about-actions p { color: #5f6d63; line-height: 1.6; }
 .about-action-links { display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; margin-top: 1.2rem; }
-.about-action-links a { padding: .8rem 1.1rem; border-radius: 8px; background: #2e7d32; color: white; font-weight: 600; text-decoration: none; }
+.about-action-links a { box-sizing: border-box; max-width: 100%; padding: .8rem 1.1rem; border-radius: 8px; background: #2e7d32; color: white; font-weight: 600; text-decoration: none; }
 .about-action-links a + a { background: white; color: #1e5a22; border: 1px solid #b9d9be; }
+.about-action-links a:focus-visible { outline: 3px solid #a8d5ad; outline-offset: 2px; }
+@keyframes rm-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) { .about-section { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .about-image { max-width: 560px; width: 100%; margin: 0 auto; } .about-header { margin-bottom: 2rem; } }
+@media (max-width: 480px) { .about-navbar { padding: 0 3%; } .about-container { padding: 2rem 1rem; } .about-badge { font-size: .8rem; padding: .45rem .7rem; } .about-text { font-size: 1rem; } .about-actions { padding: 1.25rem .85rem; } .about-action-links { flex-direction: column; align-items: stretch; } .about-action-links a { text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .about-container { animation: none; } .about-image img { transition: none; } }

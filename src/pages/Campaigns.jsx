@@ -1,47 +1,149 @@
 import { useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { MdTimer, MdPhone, MdLocationOn } from "react-icons/md";
+import useApiData from "../hooks/useApiData";
 import { toggleInterest } from "../store/campaignSlice";
 import "./Campaigns.css";
 
-const ngos = [
-  { name: "NOSH FOOD RESCUE", location: "Rajpura, Punjab", contact: "+91 98765 43210", time: "9:00 AM - 6:00 PM", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMSxTV1x2s2Yf_eAwskTX9lZbbqaablzghDXqlxvjU3g&s=10" },
-  { name: "NIWALA", location: "Chandigarh", contact: "+91 99887 77665", time: "10:00 AM - 5:00 PM", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStTQDoM6qNawmeFmlHHxP8l4Xp5Z07DGgjrbuwJowoMA&s=10" },
-  { name: "Community Kitchen Trust", location: "Patiala", contact: "+91 91234 56789", time: "8:00 AM - 8:00 PM", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMANpkzhmdZFROEACnLDwMqQ_X1lrwkf6c6KVNT0sTO-6Lk3bbcLpXah_Z&s=10" }
-];
+const PAGE_SIZE = 3;
 
 function Campaigns() {
   const [search, setSearch] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
+  const [sortOrder, setSortOrder] = useState("asc");
+  const [page, setPage] = useState(1);
+  const { data, error, loading, retry } = useApiData("/campaigns");
+  const campaigns = Array.isArray(data) ? data : [];
   const dispatch = useDispatch();
   const interested = useSelector((state) => state.campaigns.interested);
-  const filteredNgos = useMemo(() => ngos.filter((ngo) => `${ngo.name} ${ngo.location}`.toLowerCase().includes(search.trim().toLowerCase())), [search]);
+
+  const locations = useMemo(
+    () => [...new Set(campaigns.map((campaign) => campaign.location).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [campaigns]
+  );
+
+  const filteredCampaigns = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return campaigns
+      .filter((campaign) => {
+        const matchesSearch = `${campaign.name} ${campaign.location}`.toLowerCase().includes(query);
+        const matchesLocation = !locationFilter || campaign.location === locationFilter;
+        return matchesSearch && matchesLocation;
+      })
+      .sort((first, second) => {
+        const comparison = first.name.localeCompare(second.name);
+        return sortOrder === "asc" ? comparison : -comparison;
+      });
+  }, [campaigns, data, search, locationFilter, sortOrder]);
+
+  const pageCount = Math.ceil(filteredCampaigns.length / PAGE_SIZE);
+  const visibleCampaigns = filteredCampaigns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  function updateSearch(event) {
+    setSearch(event.target.value);
+    setPage(1);
+  }
+
+  function updateLocation(event) {
+    setLocationFilter(event.target.value);
+    setPage(1);
+  }
+
+  function updateSort(event) {
+    setSortOrder(event.target.value);
+    setPage(1);
+  }
 
   return (
-    <>
-      <div className="campaigns-navbar">
-        <main className="campaigns-container">
-          <h1 className="campaigns-title">Food Donation <span>Campaigns</span></h1>
-          <p className="campaigns-subtitle">Find NGOs and community centers where you can donate surplus food.</p>
-          <label className="campaign-search-label" htmlFor="campaign-search">Search campaigns by NGO or location</label>
-          <input id="campaign-search" className="campaign-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. Chandigarh" />
-          <p className="campaigns-subtitle" aria-live="polite">{filteredNgos.length} campaign{filteredNgos.length === 1 ? "" : "s"} found · {interested.length} saved</p>
-          <div className="ngo-list">
-            {filteredNgos.map((ngo) => {
-              const saved = interested.includes(ngo.name);
-              return <article key={ngo.name} className="ngo-card">
-                <div className="ngo-info"><h3>{ngo.name}</h3>
-                  <p className="ngo-detail"><strong><MdLocationOn /> Location:</strong> {ngo.location}</p>
-                  <p className="ngo-detail"><strong><MdPhone /> Contact:</strong> {ngo.contact}</p>
-                  <p className="ngo-detail"><strong><MdTimer /> Donation Time:</strong> {ngo.time}</p>
-                  <button type="button" className="campaign-interest" aria-pressed={saved} onClick={() => dispatch(toggleInterest(ngo.name))}>{saved ? "Remove from saved" : "I'm interested"}</button>
-                </div><img src={ngo.image} alt={`${ngo.name} campaign`} className="ngo-image" loading="lazy" />
-              </article>;
-            })}
-            {filteredNgos.length === 0 && <p className="campaign-empty">No campaigns match that search. Try another NGO name or location.</p>}
+    <div className="campaigns-navbar">
+      <main className="campaigns-container">
+        <h1 className="campaigns-title">Food Donation <span>Campaigns</span></h1>
+        <p className="campaigns-subtitle">Find NGOs and community centers where you can donate surplus food.</p>
+
+        <section className="campaign-filters" aria-label="Campaign filters">
+          <div>
+            <label className="campaign-search-label" htmlFor="campaign-search">Search campaigns by NGO or location</label>
+            <input
+              id="campaign-search"
+              className="campaign-search"
+              type="search"
+              value={search}
+              onChange={updateSearch}
+              placeholder="e.g. Chandigarh"
+            />
           </div>
-        </main>
-      </div>
-    </>
+          <div>
+            <label className="campaign-search-label" htmlFor="campaign-location">Filter by location</label>
+            <select id="campaign-location" className="campaign-select" value={locationFilter} onChange={updateLocation}>
+              <option value="">All locations</option>
+              {locations.map((location) => <option key={location} value={location}>{location}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="campaign-search-label" htmlFor="campaign-sort">Sort by name</label>
+            <select id="campaign-sort" className="campaign-select" value={sortOrder} onChange={updateSort}>
+              <option value="asc">A to Z</option>
+              <option value="desc">Z to A</option>
+            </select>
+          </div>
+        </section>
+
+        {loading && <p role="status" className="campaign-state">Loading campaigns...</p>}
+        {error && !loading && (
+          <div className="campaign-state campaign-state-error" role="alert">
+            <p>Unable to load campaigns. Check that the JSON Server is running.</p>
+            <button type="button" className="campaign-interest" onClick={retry}>Retry</button>
+          </div>
+        )}
+
+        {!loading && !error && data && campaigns.length === 0 && (
+          <p className="campaign-empty" role="status">No campaigns are available right now.</p>
+        )}
+
+        {!loading && !error && campaigns.length > 0 && (
+          <>
+            <p className="campaigns-subtitle" aria-live="polite">
+              {filteredCampaigns.length} campaign{filteredCampaigns.length === 1 ? "" : "s"} found · {interested.length} saved
+            </p>
+            <section className="ngo-list" aria-label="Campaign list">
+              {visibleCampaigns.map((campaign) => {
+                const saved = interested.includes(campaign.id);
+                return (
+                  <article key={campaign.id} className="ngo-card">
+                    <div className="ngo-info">
+                      <h2>{campaign.name}</h2>
+                      <p className="ngo-detail"><strong><MdLocationOn aria-hidden="true" /> Location:</strong> {campaign.location}</p>
+                      <p className="ngo-detail"><strong><MdPhone aria-hidden="true" /> Contact:</strong> {campaign.contact}</p>
+                      <p className="ngo-detail"><strong><MdTimer aria-hidden="true" /> Donation Time:</strong> {campaign.time}</p>
+                      <button
+                        type="button"
+                        className="campaign-interest"
+                        aria-pressed={saved}
+                        onClick={() => dispatch(toggleInterest(campaign.id))}
+                      >
+                        {saved ? "Remove from saved" : "Save campaign"}
+                      </button>
+                    </div>
+                    {campaign.image && <img src={campaign.image} alt={`${campaign.name} campaign`} className="ngo-image" loading="lazy" />}
+                  </article>
+                );
+              })}
+              {filteredCampaigns.length === 0 && (
+                <p className="campaign-empty" role="status">No campaigns match your search and location filter.</p>
+              )}
+            </section>
+            {pageCount > 1 && (
+              <nav className="campaign-pagination" aria-label="Campaign pages">
+                <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Previous</button>
+                <span aria-live="polite">Page {page} of {pageCount}</span>
+                <button type="button" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page === pageCount}>Next</button>
+              </nav>
+            )}
+          </>
+        )}
+      </main>
+    </div>
   );
 }
+
 export default Campaigns;

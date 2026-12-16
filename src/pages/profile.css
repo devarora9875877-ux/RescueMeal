@@ -75,3 +75,5 @@
 .profile-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .profile-actions .profile-action, .profile-actions .profile-cancel { margin-top: .5rem; }
 @media (max-width: 600px) { .profile-card { flex-direction: column; text-align: center; } .profile-info h2 { font-size: 2rem; } }
+.profile-container .form-success { padding: .9rem 1rem; margin: 0 0 1.2rem; border-radius: 8px; color: #1e5a22; background: #eaf5ec; border: 1px solid #c9e5ce; line-height: 1.5; }
+.profile-edit-form .form-error { display: block; color: #b42318; font-size: .88rem; margin: -.35rem 0 0; }
