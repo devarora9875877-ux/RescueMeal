@@ -8,6 +8,7 @@ import Donate from "./pages/Donate";
 import Donors from "./pages/Donors";
 import Volunteers from "./pages/Volunteers";
 import Ngos from "./pages/Ngos";
+import NgoDetails from "./pages/NgoDetails";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -25,6 +26,7 @@ function App() {
         <Route path="donors" element={<Donors />} />
         <Route path="volunteers" element={<Volunteers />} />
         <Route path="ngos" element={<Ngos />} />
+        <Route path="ngos/:id" element={<NgoDetails />} />
         <Route path="profile" element={<Profile />} />
       </Route>
       <Route path="/login" element={<Login />} />
