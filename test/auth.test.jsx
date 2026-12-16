@@ -1,20 +1,15 @@
-import { beforeEach, expect, test } from "@jest/globals";
+import { expect, test } from "@jest/globals";
 import { fireEvent, screen } from "@testing-library/react";
-import App from "../src/App";
 import { renderPage } from "./renderPage";
 
 const user = { name: "Sam", email: "sam@example.com", password: "sample123" };
-
-beforeEach(() => {
-  localStorage.clear();
-});
 
 function fill(label, value) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
 async function signup(name, email, password, confirmation) {
-  renderPage(<App />, "/signup");
+  renderPage("/signup");
   await screen.findByLabelText("Full Name");
   fill("Full Name", name);
   fill("Email Address", email);
@@ -59,7 +54,7 @@ test("signup trims the name and saves a lowercase email", async () => {
 
 async function submitLogin(password) {
   localStorage.setItem("users", JSON.stringify([user]));
-  const view = renderPage(<App />, "/login");
+  const view = renderPage("/login");
   await screen.findByLabelText("Email Address");
   fill("Email Address", "SAM@example.com");
   fill("Password", password);
@@ -85,7 +80,7 @@ test("login updates the navbar and persists only name and email until logout", a
   });
 
   unmount();
-  renderPage(<App />);
+  renderPage();
   fireEvent.click(await screen.findByText("Logout"));
   expect(screen.queryByText("Hi, Sam")).toBeNull();
   expect(localStorage.getItem("currentUser")).toBeNull();
@@ -95,7 +90,7 @@ test("editing a profile keeps its password and rejects another account's email",
   const other = { name: "Jo", email: "jo@example.com", password: "another123" };
   localStorage.setItem("users", JSON.stringify([user, other]));
   localStorage.setItem("currentUser", JSON.stringify(user));
-  renderPage(<App />, "/profile");
+  renderPage("/profile");
   fireEvent.click(await screen.findByText("Edit Profile"));
   fill("Email address", "JO@example.com");
   fireEvent.click(screen.getByText("Save Changes"));

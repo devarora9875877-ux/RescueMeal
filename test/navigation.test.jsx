@@ -1,14 +1,9 @@
-import { beforeEach, expect, test } from "@jest/globals";
+import { expect, test } from "@jest/globals";
 import { fireEvent, screen, within } from "@testing-library/react";
-import App from "../src/App";
 import { renderPage } from "./renderPage";
 
-beforeEach(() => {
-  localStorage.clear();
-});
-
 test("the menu opens, switches the active link and closes after navigation", async () => {
-  renderPage(<App />);
+  renderPage();
   const nav = within(await screen.findByRole("navigation"));
   const menu = nav.getByRole("button", { name: "Open menu" });
   expect(menu.getAttribute("aria-expanded")).toBe("false");
@@ -23,20 +18,20 @@ test("the menu opens, switches the active link and closes after navigation", asy
 });
 
 test("Donate Food opens the donation page", async () => {
-  renderPage(<App />);
+  renderPage();
   fireEvent.click(await screen.findByText("Donate Food", { selector: "a" }));
   expect(await screen.findByRole("heading", { name: /Choose Your Role/i })).toBeTruthy();
 });
 
 test("the home Login button opens the login form", async () => {
-  renderPage(<App />);
+  renderPage();
   const hero = await screen.findByRole("main");
   fireEvent.click(within(hero).getByText("Login"));
   expect(await screen.findByLabelText("Password")).toBeTruthy();
 });
 
 test("footer links use the same page paths as the navbar", async () => {
-  renderPage(<App />);
+  renderPage();
   const footer = within(await screen.findByRole("contentinfo"));
   const nav = within(screen.getByRole("navigation"));
   const paths = nav.getAllByRole("link").map((link) => link.getAttribute("href"));

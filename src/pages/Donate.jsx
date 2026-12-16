@@ -1,8 +1,11 @@
 import { useContext, useState } from "react";
 import { useDispatch } from "react-redux";
+import { Link } from "react-router-dom";
 import FormField from "../components/FormField/FormField";
 import NgoContext from "../context/NgoContext";
 import { recordSubmission } from "../store/submissionsSlice";
+import { getDonationBrowserId, requestApi } from "../api";
+import { validateDonationFields } from "../donationFields";
 import "./Donate.css";
 
 function Donate() {
@@ -23,10 +26,15 @@ function Donate() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [submissionId, setSubmissionId] = useState(null);
 
   function handleChange(event) {
     const { name, value } = event.target;
     setSubmitted(false);
+    setSaveError("");
+    setSubmissionId(null);
     setFormData((currentData) => ({
       ...currentData,
       [name]: value
@@ -39,9 +47,9 @@ function Donate() {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (submitted) {
+    if (submitted || saving) {
       return;
     }
     const newErrors = {};
@@ -59,15 +67,7 @@ function Donate() {
     }
 
     if (formData.userType === "donor") {
-      if (!formData.food.trim()) {
-        newErrors.food = "Please enter the food name.";
-      }
-      if (!formData.quantity.trim()) {
-        newErrors.quantity = "Please enter the food quantity.";
-      }
-      if (!formData.pickupTime) {
-        newErrors.pickupTime = "Please select a pickup date and time.";
-      }
+      Object.assign(newErrors, validateDonationFields(formData));
       if (formData.address.trim().length < 10) {
         newErrors.address = "Please enter a complete address of at least 10 characters.";
       }
@@ -89,6 +89,42 @@ function Donate() {
       return;
     }
 
+    if (formData.userType === "donor") {
+      setSaving(true);
+      setSaveError("");
+
+      try {
+        const browserId = getDonationBrowserId();
+        const id = submissionId || crypto.randomUUID();
+        setSubmissionId(id);
+
+        let saved = [];
+        if (submissionId) {
+          saved = await requestApi("/donations?submissionId=" + id);
+        }
+
+        if (saved.length === 0) {
+          await requestApi("/donations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              submissionId: id,
+              browserId,
+              food: formData.food.trim(),
+              quantity: formData.quantity.trim(),
+              pickupTime: formData.pickupTime,
+              ngoName: selectedNgo?.name || ""
+            })
+          });
+        }
+      } catch {
+        setSaveError("Could not save your donation. Please submit again to retry.");
+        return;
+      } finally {
+        setSaving(false);
+      }
+    }
+
     dispatch(recordSubmission(formData.userType));
     setSubmitted(true);
   }
@@ -102,12 +138,14 @@ function Donate() {
             <h1>Choose Your Role. <span>Help Others.</span></h1>
             <p>Donate surplus food or volunteer to help it reach people in need.</p>
             {selectedNgo && <p className="donate-selected-ngo">Selected NGO: {selectedNgo.name}</p>}
+            <Link className="donation-page-link" to="/my-donations">My Donations</Link>
           </section>
 
           <form className="donate-form" onSubmit={handleSubmit} noValidate>
             <h2>{formData.userType === "donor" ? "Food Donor Details" : "Volunteer Details"}</h2>
+            {formData.userType === "donor" && <p className="donate-demo-note">This is a demo. Use sample contact and pickup details.</p>}
 
-            <div className="donate-form-grid">
+            <fieldset className="donate-form-grid" disabled={saving} aria-label="Donation or volunteer details">
               <label className="donate-wide-field">
                 I want to
                 <select name="userType" value={formData.userType} onChange={handleChange}>
@@ -238,16 +276,18 @@ function Donate() {
                   </label>
                 </>
               )}
-            </div>
+            </fieldset>
 
-            <button type="submit" className="donate-button" disabled={submitted}>
-              {formData.userType === "donor" ? "Submit Donation" : "Join as Volunteer"}
+            <button type="submit" className="donate-button" disabled={submitted || saving}>
+              {saving ? "Saving donation..." : formData.userType === "donor" ? "Submit Donation" : "Join as Volunteer"}
             </button>
 
+            {saveError && <p className="donate-save-error" role="alert">{saveError}</p>}
             {submitted && (
-              <p className="donate-success" role="status">
-                Thank you, {formData.name}! Your {formData.userType === "donor" ? "donation" : "volunteer"} form is complete.
-              </p>
+              <div className="donate-success">
+                <div role="status">Thank you, {formData.name}! {formData.userType === "donor" ? "Your demo donation was saved." : "Your volunteer form is complete."}</div>
+                {formData.userType === "donor" && <Link className="donation-page-link" to="/my-donations">View saved donation</Link>}
+              </div>
             )}
           </form>
         </main>

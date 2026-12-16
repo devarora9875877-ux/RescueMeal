@@ -7,9 +7,11 @@ const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Campaigns = lazy(() => import("./pages/Campaigns"));
 const Donate = lazy(() => import("./pages/Donate"));
+const MyDonations = lazy(() => import("./pages/MyDonations"));
 const Donors = lazy(() => import("./pages/Donors"));
 const Volunteers = lazy(() => import("./pages/Volunteers"));
 const Ngos = lazy(() => import("./pages/Ngos"));
+const NgoDetails = lazy(() => import("./pages/NgoDetails"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
@@ -25,9 +27,11 @@ function App() {
           <Route path="contact" element={<Contact />} />
           <Route path="campaigns" element={<Campaigns />} />
           <Route path="donate" element={<Donate />} />
+          <Route path="my-donations" element={<MyDonations />} />
           <Route path="donors" element={<Donors />} />
           <Route path="volunteers" element={<Volunteers />} />
           <Route path="ngos" element={<Ngos />} />
+          <Route path="ngos/:id" element={<NgoDetails />} />
           <Route path="profile" element={<Profile />} />
         </Route>
         <Route path="/login" element={<Login />} />
